@@ -1,0 +1,82 @@
+name: Upload Go vendor tarball
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the vendor tarball to (e.g. v0.13.1)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upload-vendor-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  upload-vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          tag="${INPUT_TAG:-${RELEASE_TAG}}"
+          if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag: ${tag}" >&2
+            exit 1
+          fi
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "version=${tag#v}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Generate and verify vendor tarball
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          asset="gtasks-${VERSION}-vendor.tar.xz"
+          source_date_epoch=$(git log -1 --format=%ct)
+
+          go mod vendor
+          GOPROXY=off go build -mod=vendor -o /dev/null .
+
+          stage=$(mktemp -d)
+          trap 'rm -rf "${stage}"' EXIT
+          mkdir -p "${stage}/gtasks-${VERSION}"
+          mv vendor "${stage}/gtasks-${VERSION}/vendor"
+
+          XZ_OPT='-T0 -9' tar -C "${stage}" \
+            --sort=name --owner=0 --group=0 --numeric-owner \
+            --mtime="@${source_date_epoch}" \
+            -acf "${asset}" "gtasks-${VERSION}/vendor"
+
+      - name: Upload vendor tarball to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release upload "${TAG}" "gtasks-${VERSION}-vendor.tar.xz" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --clobber
