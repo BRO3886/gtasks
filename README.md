@@ -109,8 +109,8 @@ To use GTasks, you need to set up Google OAuth2 credentials:
 3. Enable the Google Tasks API
 4. Create OAuth2 credentials:
 
-   - Application type: "Web application"
-   - Add authorized redirect URIs:
+   - Application type: "Desktop app"
+   - Authorized redirect URIs used by gtasks:
      - `http://localhost:8080/callback`
      - `http://localhost:8081/callback`
      - `http://localhost:8082/callback`
@@ -152,7 +152,7 @@ New installations use `~/.config/gtasks/` by default.
 
 | File | Purpose |
 |------|---------|
-| `token.json` | OAuth2 token (created on `gtasks login`) |
+| `token.json` | OAuth2 token fallback on headless systems (by default tokens are stored in the system keyring) |
 | `config.toml` | Optional configuration file (created manually) |
 
 See the [Configuration docs](https://gtasks.sidv.dev/docs/configuration/) for the full config file reference.
@@ -164,14 +164,17 @@ Usage:
   gtasks [command]
 
 Available Commands:
+  completion  Generate the autocompletion script for the specified shell
   help        Help about any command
   login       Logging into Google Tasks
+  logout      Logout from Google Tasks
+  skills      Manage embedded AI agent skills for gtasks
   tasklists   View and create tasklists for currently signed-in account
   tasks       View, create, list and delete tasks in a tasklist
 
 Flags:
-  -h, --help     help for gtasks
-  -t, --toggle   Help message for toggle
+  -h, --help      help for gtasks
+  -v, --version   version for gtasks
 
 Use "gtasks [command] --help" for more information about a command.
 ```
@@ -213,6 +216,12 @@ gtasks tasklists view
 ```bash
 gtasks tasklists add -t 'title'
 gtasks tasklists add --title 'title'
+```
+
+- Updating a Tasklist Title
+
+```bash
+gtasks tasklists update -t 'new title'
 ```
 
 - Deleting a Tasklist

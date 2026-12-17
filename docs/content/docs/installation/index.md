@@ -1,6 +1,6 @@
 ---
 title: "Installation"
-description: "Install gtasks via curl, go install, or manual binary download. Available for macOS, Linux, and Windows."
+description: "Install gtasks via Homebrew, curl, go install, or manual binary download. Available for macOS, Linux, and Windows."
 draft: false
 weight: 2
 sitemap:

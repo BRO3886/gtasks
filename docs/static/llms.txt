@@ -6,8 +6,11 @@ Written in Go. MIT license. GitHub: https://github.com/BRO3886/gtasks
 
 ## Install
 
+  # Homebrew (recommended)
+  brew tap BRO3886/tap && brew install gtasks
+  # or install script
   curl -fsSL https://gtasks.sidv.dev/install | bash
-  # or
+  # or Go install
   go install github.com/BRO3886/gtasks@latest
 
 ## Authentication
@@ -53,7 +56,7 @@ Written in Go. MIT license. GitHub: https://github.com/BRO3886/gtasks
 
 ## AI Agent Setup (5 steps)
 
-  1. Install gtasks: curl -fsSL https://gtasks.sidv.dev/install | bash
+  1. Install gtasks: brew tap BRO3886/tap && brew install gtasks (or curl -fsSL https://gtasks.sidv.dev/install | bash)
   2. Set credentials: export GTASKS_CLIENT_ID=... and GTASKS_CLIENT_SECRET=...
   3. Authenticate: gtasks login
   4. Install skill: gtasks skills install

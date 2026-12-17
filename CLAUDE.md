@@ -12,6 +12,8 @@ GTasks is a command-line interface tool for managing Google Tasks, written in Go
 - **CLI Commands**: `cmd/` directory contains all Cobra-based command implementations
 - **API Layer**: `api/` directory handles Google Tasks API interactions
 - **Configuration**: `internal/config/` manages OAuth2 credentials and app settings
+- **Skills**: `internal/skills/` embeds and installs the `gtasks-cli` AI agent skill
+- **Update Check**: `internal/update/` runs background release update checks (24h cache, disable via `GTASKS_NO_UPDATE_CHECK`)
 - **Utilities**: `internal/utils/` provides logging and sorting functionality
 
 ### Key Dependencies
@@ -79,17 +81,26 @@ default_task_list = "My Tasks"
 
 ```
 gtasks
-├── login                    # Authenticate with Google
-├── logout                   # Remove stored credentials
-├── tasklists               # Task list operations
-│   ├── view                # List all task lists
-│   ├── add -t "title"      # Create new task list
-│   └── rm                  # Delete task list
-└── tasks [-l "list-name"]  # Task operations
-    ├── view [--sort=due]   # View tasks (with sorting)
-    ├── add [-t "title"]    # Create new task
-    ├── done                # Mark task complete
-    └── rm                  # Delete task
+├── login                          # Authenticate with Google
+├── logout                         # Remove stored credentials
+├── skills                         # AI agent skill management
+│   ├── status                     # Check skill installation status
+│   ├── install [--agent ...]      # Install embedded skill (claude|codex|openclaw|all)
+│   └── uninstall [--agent ...]    # Remove installed skill
+├── tasklists                      # Task list operations
+│   ├── view                       # List all task lists
+│   ├── add -t "title"             # Create new task list
+│   ├── update -t "title"          # Rename task list
+│   └── rm                         # Delete task list
+└── tasks [-l "list-name"]         # Task operations
+    ├── view [--sort=due] [--format=table|json|csv] [--max N] [-i] [--completed]
+    ├── add [-t "title"] [-n "note"] [-d "due"] [--repeat ...] [--repeat-count N] [--repeat-until DATE]
+    ├── update [num] [-t "title"] [-n "note"] [-d "due"]
+    ├── done [num]                 # Mark task complete
+    ├── undo [num]                 # Mark completed task incomplete
+    ├── clear [-f]                 # Hide all completed tasks
+    ├── info [num] [-i]            # View detailed task info & links
+    └── rm [num]                   # Delete task
 ```
 
 ## Build System
@@ -110,13 +121,13 @@ gtasks
 
 ### Release Process
 Steps in order — do not skip or reorder:
-1. `git push` — push all commits to main **first**. Never tag unpushed commits.
-2. `git tag vX.Y.Z` — tag after push so the tag points to a commit already on remote main
+1. `git push` — push all commits to `master` **first**. Never tag unpushed commits.
+2. `git tag vX.Y.Z` — tag after push so the tag points to a commit already on remote `master`
 3. `git push origin vX.Y.Z` — push the tag explicitly
 4. `make release` — builds all platform archives
 5. `gh release create vX.Y.Z <archives>`
 
-- **CRITICAL: Push before tag.** Tagging an unpushed commit then running `gh release create` pushes the tag + that commit but leaves `main` behind on remote — release binary is built from code not reachable from main.
+- **CRITICAL: Push before tag.** Tagging an unpushed commit then running `gh release create` pushes the tag + that commit but leaves `master` behind on remote — release binary is built from code not reachable from `master`.
 
 ## Development Guidelines
 
@@ -132,7 +143,7 @@ When implementing a new feature, follow this workflow:
 
 1. **Implement feature** - Add the feature code following existing patterns
 2. **Build and test** - Run `make dev EMBED_CREDS=1` to build with credentials from `.env`, then test with `./gtasks <command>`
-3. **Update docs** - Update `docs/` Hugo site if the feature adds/changes commands
+3. **Update docs** - Update `docs/` Hugo site, `internal/skills/assets/gtasks-cli/`, `docs/static/llms.txt`, and `CLAUDE.md` whenever commands, flags, config, or behavior change (see `.claude/rules/docs-sync.md`). Enforced by `scripts/check-docs.sh` via `.githooks/pre-push` (`make setup-hooks`), `.github/workflows/docs-check.yml`, and `.claude/settings.json`. Use `[skip-docs]` in commit/PR text (or the `skip-docs-check` label) for strictly internal changes.
 4. **Update README** - Update `README.md` if needed for user-facing changes
 5. **Commit** - Create a commit with a clear message describing the change
 6. **Do NOT push or release** - Wait for explicit approval before pushing or creating releases

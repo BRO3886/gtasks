@@ -1,0 +1,28 @@
+#!/bin/sh
+# Local pre-push hook: ensure code changes include documentation updates.
+# Enable with: make setup-hooks (git config core.hooksPath .githooks)
+set -eu
+
+ZERO="0000000000000000000000000000000000000000"
+DEFAULT_BRANCH="master"
+REPO_ROOT=$(git rev-parse --show-toplevel)
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Skip deletions and tag pushes
+  [ "$local_sha" = "$ZERO" ] && continue
+  case "$local_ref" in
+    refs/tags/*) continue ;;
+  esac
+
+  if [ "$remote_ref" = "refs/heads/${DEFAULT_BRANCH}" ] && [ "$remote_sha" != "$ZERO" ]; then
+    BASE_REF="$remote_sha"
+  elif git rev-parse --verify "origin/${DEFAULT_BRANCH}" >/dev/null 2>&1; then
+    BASE_REF="origin/${DEFAULT_BRANCH}"
+  elif [ "$remote_sha" != "$ZERO" ]; then
+    BASE_REF="$remote_sha"
+  else
+    continue
+  fi
+
+  sh "${REPO_ROOT}/scripts/check-docs.sh" "$BASE_REF" "$local_sha"
+done

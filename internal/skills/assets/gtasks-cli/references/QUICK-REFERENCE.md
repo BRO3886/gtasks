@@ -53,6 +53,7 @@ gtasks tasks view --sort=due             # Sort by due date
 gtasks tasks view --sort=title           # Sort by title
 gtasks tasks view --format=json          # JSON output
 gtasks tasks view --format=csv           # CSV output
+gtasks tasks view --max 10               # Limit results (0 = all)
 ```
 
 ## Create Tasks
@@ -64,14 +65,19 @@ gtasks tasks add -t "Title" -n "Notes"                    # With notes
 gtasks tasks add -t "Title" -d "2024-12-25"              # With due date
 gtasks tasks add -t "Title" -n "Notes" -d "tomorrow"     # All fields
 gtasks tasks add -l "Work" -t "Title"                    # Specify list
+gtasks tasks add -t "Standup" -d "2025-02-10" --repeat daily --repeat-count 5
+gtasks tasks add -t "Weekly" -d "2025-02-10" --repeat weekly --repeat-until "2025-03-10"
 ```
 
-## Complete Tasks
+## Update, Complete, Undo & Clear Tasks
 
 ```bash
+gtasks tasks update 1 -l "Work" -t "New title" -n "Note" -d "tomorrow"
 gtasks tasks done                   # Interactive selection
 gtasks tasks done 1                 # Complete task #1
 gtasks tasks done 3 -l "Work"       # Complete task #3 in Work list
+gtasks tasks undo 1 -l "Work"       # Mark completed task #1 incomplete
+gtasks tasks clear -l "Work" -f     # Hide all completed tasks (--force skips prompt)
 ```
 
 ## Delete Tasks
@@ -152,6 +158,7 @@ gtasks tasks add -l "Shopping" -t "Eggs"
 | `--completed` | | Show only completed tasks |
 | `--sort` | | Sort by: due, title, position |
 | `--format` | | Output format: table, json, csv |
+| `--max` | | Maximum number of tasks to return (0 = all) |
 
 ### Add Task Flags
 
@@ -160,6 +167,18 @@ gtasks tasks add -l "Shopping" -t "Eggs"
 | `--title` | `-t` | Task title (required in flag mode) |
 | `--note` | `-n` | Task notes/description |
 | `--due` | `-d` | Due date (flexible format) |
+| `--repeat` | `-r` | Repeat pattern: daily, weekly, monthly, yearly |
+| `--repeat-count` | | Number of occurrences for repeating task |
+| `--repeat-until` | | End date for repeating task |
+
+### Update & Clear Task Flags
+
+| Flag | Shorthand | Description |
+|------|-----------|-------------|
+| `--title` | `-t` | New title (`tasks update`) |
+| `--note` | `-n` | New note (`tasks update`) |
+| `--due` | `-d` | New due date (`tasks update`) |
+| `--force` | `-f` | Skip confirmation prompt (`tasks clear`) |
 
 ### Add Task List Flags
 
@@ -212,7 +231,7 @@ No,Title,Description,Status,Due
 
 | Error | Cause | Solution |
 |-------|-------|----------|
-| "command not found: gtasks" | GTasks not installed | Run `curl -fsSL https://gtasks.sidv.dev/install \| bash` or download from [releases](https://github.com/BRO3886/gtasks/releases) |
+| "command not found: gtasks" | GTasks not installed | Run `brew tap BRO3886/tap && brew install gtasks`, `curl -fsSL https://gtasks.sidv.dev/install \| bash`, or download from [releases](https://github.com/BRO3886/gtasks/releases) |
 | "Failed to get service" | Not authenticated or missing env vars | Check env vars, then run `gtasks login` |
 | Missing GTASKS_CLIENT_ID/SECRET | Environment variables not set | Export GTASKS_CLIENT_ID and GTASKS_CLIENT_SECRET |
 | "incorrect task-list name" | List doesn't exist | Check with `gtasks tasklists view` |

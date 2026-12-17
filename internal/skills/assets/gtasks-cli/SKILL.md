@@ -46,7 +46,13 @@ Get-Command gtasks
 
 **If gtasks is not installed:**
 
-**macOS/Linux (recommended):**
+**Homebrew (recommended on macOS/Linux):**
+```bash
+brew tap BRO3886/tap
+brew install gtasks
+```
+
+**macOS/Linux (install script):**
 ```bash
 curl -fsSL https://gtasks.sidv.dev/install | bash
 ```
@@ -279,6 +285,11 @@ gtasks tasks view --format=json     # JSON output
 gtasks tasks view --format=csv      # CSV output
 ```
 
+**Limit results:**
+```bash
+gtasks tasks view --max 10          # Show at most 10 tasks (0 = all)
+```
+
 **Table Output Example:**
 ```
 Tasks in Work:
@@ -318,10 +329,19 @@ gtasks tasks add -t "Call dentist" -d "tomorrow"
 gtasks tasks add -t "Team meeting" -d "Dec 25"
 ```
 
+**Recurring tasks:**
+```bash
+gtasks tasks add -t "Standup" -d "2025-02-10" --repeat daily --repeat-count 5
+gtasks tasks add -t "Weekly sync" -d "2025-02-10" --repeat weekly --repeat-until "2025-03-10"
+```
+
 **Flags:**
 - `-t, --title`: Task title (required for non-interactive mode)
 - `-n, --note`: Task notes/description (optional)
 - `-d, --due`: Due date (optional, flexible format)
+- `-r, --repeat`: Repeat pattern: `daily`, `weekly`, `monthly`, `yearly`
+- `--repeat-count`: Number of occurrences for repeating task
+- `--repeat-until`: End date for repeating task (e.g., `2025-03-01`)
 
 **Date Format Examples:**
 The date parser supports many formats:
@@ -333,6 +353,24 @@ The date parser supports many formats:
 - `12/25/2024`
 
 See [dateparse examples](https://github.com/araddon/dateparse#extended-example) for all supported formats.
+
+### Update a Task
+
+**Flag mode (non-interactive):**
+```bash
+gtasks tasks update 1 -l "Work" --title "New title"
+gtasks tasks update 1 -l "Work" --note "Updated note" --due "tomorrow"
+```
+
+**Interactive mode:**
+```bash
+gtasks tasks update 1 -l "Work"
+```
+
+**Flags:**
+- `-t, --title`: New title
+- `-n, --note`: New notes/description
+- `-d, --due`: New due date
 
 ### Mark Task as Complete
 
@@ -348,6 +386,24 @@ gtasks tasks done
 gtasks tasks done -l "Personal"
 ```
 Prompts to select a task from the list.
+
+### Undo a Completed Task
+
+Marks a completed task as incomplete again:
+
+```bash
+gtasks tasks undo 1 -l "Work"
+gtasks tasks undo -l "Work"         # Interactive selection
+```
+
+### Clear Completed Tasks
+
+Hides all completed tasks in a list from API responses:
+
+```bash
+gtasks tasks clear -l "Work" --force   # Skip confirmation (-f)
+gtasks tasks clear -l "Work"           # Prompts for confirmation
+```
 
 ### Delete a Task
 
@@ -370,6 +426,7 @@ Prompts to select a task to delete.
 ```bash
 gtasks tasks info 1
 gtasks tasks info 3 -l "Work"
+gtasks tasks info 3 -l "Work" -i    # Include completed tasks when indexing by number
 ```
 
 **Interactive mode:**
