@@ -293,12 +293,15 @@ Repeat patterns: `daily`, `weekly`, `monthly`, `yearly`
 
 ```bash
 gtasks tasks done
+gtasks tasks done 1
+gtasks tasks done -l "Work" --id "<task-id>"
 ```
 
 - Undo a completed task (mark as incomplete)
 
 ```bash
 gtasks tasks undo
+gtasks tasks undo -l "Work" --id "<task-id>"
 ```
 
 - Clear completed tasks (hide from API)
@@ -308,10 +311,11 @@ gtasks tasks clear
 gtasks tasks clear --force  # Skip confirmation
 ```
 
-- View detailed task information (including links/URLs)
+- View detailed task information (including task ID and links/URLs)
 
 ```bash
 gtasks tasks info [task-number]
+gtasks tasks info -l "Work" --id "<task-id>"
 ```
 
 - Update an existing task
@@ -323,13 +327,20 @@ gtasks tasks update [task-number]
 # Flag mode - update specific fields
 gtasks tasks update 1 --title "New title"
 gtasks tasks update 1 --note "Updated note" --due "tomorrow"
+
+# Target by stable Google Tasks ID (safe for scripts when list order changes)
+gtasks tasks update -l "Work" --id "<task-id>" --title "New title"
 ```
 
 - Deleting a task
 
 ```bash
 gtasks tasks rm
+gtasks tasks rm 1
+gtasks tasks rm -l "Work" --id "<task-id>"
 ```
+
+**Tip for scripts:** `gtasks tasks view --format json` (and `--format csv`), `gtasks tasks info`, and `gtasks tasks add` include each task's stable Google Tasks `id`. Pass `--id <task-id>` to `update`, `done`, `undo`, `rm`, or `info` instead of a positional list number so ordering changes never target the wrong task. `--id` and a positional task number are mutually exclusive.
 
 <div align="center">
 Made with :coffee: & <a href="https://cobra.dev">Cobra</a>

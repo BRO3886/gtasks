@@ -73,10 +73,13 @@ gtasks tasks add -t "Weekly" -d "2025-02-10" --repeat weekly --repeat-until "202
 
 ```bash
 gtasks tasks update 1 -l "Work" -t "New title" -n "Note" -d "tomorrow"
+gtasks tasks update -l "Work" --id "<task-id>" -t "New title" -n "Note" -d "tomorrow"
 gtasks tasks done                   # Interactive selection
 gtasks tasks done 1                 # Complete task #1
 gtasks tasks done 3 -l "Work"       # Complete task #3 in Work list
+gtasks tasks done -l "Work" --id "<task-id>"
 gtasks tasks undo 1 -l "Work"       # Mark completed task #1 incomplete
+gtasks tasks undo -l "Work" --id "<task-id>"
 gtasks tasks clear -l "Work" -f     # Hide all completed tasks (--force skips prompt)
 ```
 
@@ -86,6 +89,7 @@ gtasks tasks clear -l "Work" -f     # Hide all completed tasks (--force skips pr
 gtasks tasks rm                     # Interactive selection
 gtasks tasks rm 2                   # Delete task #2
 gtasks tasks rm 1 -l "Personal"     # Delete task #1 in Personal list
+gtasks tasks rm -l "Personal" --id "<task-id>"
 ```
 
 ## Task Details
@@ -94,6 +98,7 @@ gtasks tasks rm 1 -l "Personal"     # Delete task #1 in Personal list
 gtasks tasks info                   # Interactive selection
 gtasks tasks info 1                 # Show details for task #1
 gtasks tasks info 2 -l "Work"       # Show details for task #2 in Work list
+gtasks tasks info -l "Work" --id "<task-id>"
 ```
 
 ## Date Format Examples
@@ -199,6 +204,7 @@ No  Title              Description         Status     Due
 ```json
 [
   {
+    "id": "MTIzNDU2Nzg5",
     "number": 1,
     "title": "Finish report",
     "description": "Q4 analysis",
@@ -210,9 +216,9 @@ No  Title              Description         Status     Due
 
 ### CSV
 ```
-No,Title,Description,Status,Due
-1,Finish report,Q4 analysis,pending,25 December 2024
-2,Team meeting,Weekly sync,pending,-
+No,Title,Description,Status,Due,ID
+1,Finish report,Q4 analysis,pending,25 December 2024,MTIzNDU2Nzg5
+2,Team meeting,Weekly sync,pending,-,OTg3NjU0MzIx
 ```
 
 ## Task Numbering

@@ -158,13 +158,13 @@ Use `--format` to change the output format. The default is `table`.
 ❯ gtasks tasks view --format csv
 ```
 
-JSON example (pipe to `jq`):
+JSON example (pipe to `jq`, includes stable `id` for scripting):
 
 ```
-❯ gtasks tasks view -l "DSC VIT" --format json | jq '.[] | {title, status, due}'
+❯ gtasks tasks view -l "DSC VIT" --format json | jq '.[] | {id, title, status, due}'
 ```
 
-CSV example (redirect to a file):
+CSV example (redirect to a file, includes `ID` column):
 
 ```
 ❯ gtasks tasks view -l "DSC VIT" --format csv > tasks.csv
@@ -265,6 +265,10 @@ Tasks in DSC VIT:
 
 ❯ gtasks tasks done -l "DSC VIT" 1
 Marked as complete: testing
+
+# Or target by stable Google Tasks ID (safe when list order changes)
+❯ gtasks tasks done -l "DSC VIT" --id "<task-id>"
+Marked as complete: testing
 ```
 
 ## Undo a completed task
@@ -294,6 +298,10 @@ Tasks in DSC VIT:
 |  2 | HopeHouse            | completed |
 
 ❯ gtasks tasks undo -l "DSC VIT" 1
+Marked as incomplete: testing
+
+# Or target by stable Google Tasks ID
+❯ gtasks tasks undo -l "DSC VIT" --id "<task-id>"
 Marked as incomplete: testing
 ```
 
@@ -346,6 +354,7 @@ Tasks in DSC VIT:
 ❯ gtasks tasks info -l "DSC VIT" 1
 
 Task: testing
+ID: MTIzNDU2Nzg5
 Status: Needs action
 Due: 12 July 2021
 Notes: testing
@@ -354,6 +363,12 @@ Links:
   - https://example.com/some-link
 
 View in Google Tasks: https://tasks.google.com/...
+```
+
+- Or look up directly by stable Google Tasks ID (works for both pending and completed tasks):
+
+```
+❯ gtasks tasks info -l "DSC VIT" --id "<task-id>"
 ```
 
 - To get info on a completed task, use `-i` (must match how you viewed the list):
@@ -404,9 +419,13 @@ Updated: New title
 Updating task: New title
 
 Updated: New title
+
+# Target by stable Google Tasks ID (mutually exclusive with positional number)
+❯ gtasks tasks update -l "DSC VIT" --id "<task-id>" --title "New title"
 ```
 
 Available flags:
+- `--id` - Exact Google Tasks ID (mutually exclusive with positional task number)
 - `-t, --title` - New title for the task
 - `-n, --note` - New note for the task  
 - `-d, --due` - New due date for the task
@@ -447,5 +466,9 @@ Tasks in DSC VIT:
 |    |                      | account status - Swamita       |        |              |
 
 ❯ gtasks tasks rm -l "DSC VIT" 1
+Deleted: testing
+
+# Or delete by stable Google Tasks ID
+❯ gtasks tasks rm -l "DSC VIT" --id "<task-id>"
 Deleted: testing
 ```
