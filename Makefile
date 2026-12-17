@@ -84,7 +84,11 @@ release:
 indexnow:
 	@sh scripts/indexnow.sh
 
+setup-hooks:
+	@git config core.hooksPath .githooks
+	@echo "Configured git hooks path to .githooks"
+
 clean:
 	rm -rf bin/ gtasks
 
-.PHONY: dev windows linux mac all release clean indexnow
+.PHONY: dev windows linux mac all release clean indexnow setup-hooks

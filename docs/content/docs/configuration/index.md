@@ -124,4 +124,5 @@ All settings in the config file can be overridden with environment variables:
 | `GTASKS_CLIENT_ID` | `credentials.client_id` |
 | `GTASKS_CLIENT_SECRET` | `credentials.client_secret` |
 | `GTASKS_DEFAULT_TASKLIST` | `tasks.default_task_list` |
+| `GTASKS_NO_UPDATE_CHECK` | Disables the background update check notice (any non-empty value) |
 | `XDG_CONFIG_HOME` | Base directory for the config folder (XDG spec) |
