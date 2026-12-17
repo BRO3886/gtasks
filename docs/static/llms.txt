@@ -37,13 +37,16 @@ Written in Go. MIT license. GitHub: https://github.com/BRO3886/gtasks
   gtasks tasks add -t "title" --note "notes"             # Add with notes
   gtasks tasks add -t "standup" -d "2025-02-10" --repeat daily --repeat-count 5  # Recurring
 
-  gtasks tasks done -l "Work" 1           # Mark task #1 done
-  gtasks tasks undo -l "Work" 1           # Mark task #1 incomplete
-  gtasks tasks rm -l "Work" 1             # Delete task #1
-  gtasks tasks info -l "Work" 1           # Full task details (notes, links)
-  gtasks tasks update 1 --title "new"     # Update task title
-  gtasks tasks clear -l "Work"            # Hide all completed tasks
-  gtasks tasks clear -l "Work" --force    # Skip confirmation
+  gtasks tasks done -l "Work" 1                      # Mark task #1 done (or --id "<task-id>")
+  gtasks tasks undo -l "Work" 1                      # Mark task #1 incomplete (or --id "<task-id>")
+  gtasks tasks rm -l "Work" 1                        # Delete task #1 (or --id "<task-id>")
+  gtasks tasks info -l "Work" 1                      # Full task details & ID (or --id "<task-id>")
+  gtasks tasks update -l "Work" 1 --title "new"      # Update task (or --id "<task-id>")
+  gtasks tasks clear -l "Work"                       # Hide all completed tasks
+  gtasks tasks clear -l "Work" --force               # Skip confirmation
+
+  Note: `tasks view --format json` (and csv), `tasks info`, and `tasks add` expose stable Google Tasks IDs.
+  Pass `--id <task-id>` to `done`, `undo`, `rm`, `update`, or `info` in scripts instead of positional numbers.
 
 ## AI Agent Skills
 

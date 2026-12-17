@@ -4,11 +4,12 @@ import (
 	"bufio"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"runtime"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -175,21 +176,21 @@ var createTaskCmd = &cobra.Command{
 		if len(dates) == 0 {
 			// No due date specified
 			task := &tasks.Task{Title: title, Notes: notes}
-			_, err = api.CreateTask(srv, task, tList.Id)
+			created, err := api.CreateTask(srv, task, tList.Id)
 			if err != nil {
 				utils.ErrorStyle.Printf("Unable to create task: %v", err)
 				return
 			}
-			utils.Info("Task created\n")
+			printTaskCreated(created)
 		} else if len(dates) == 1 {
 			// Single task with due date
 			task := &tasks.Task{Title: title, Notes: notes, Due: dates[0].Format(time.RFC3339)}
-			_, err = api.CreateTask(srv, task, tList.Id)
+			created, err := api.CreateTask(srv, task, tList.Id)
 			if err != nil {
 				utils.ErrorStyle.Printf("Unable to create task: %v", err)
 				return
 			}
-			utils.Info("Task created\n")
+			printTaskCreated(created)
 		} else {
 			// Multiple recurring tasks
 			utils.Info("Creating %d recurring tasks...\n", len(dates))
@@ -207,11 +208,13 @@ var createTaskCmd = &cobra.Command{
 }
 
 var markCompletedCmd = &cobra.Command{
-	Use:   "done",
+	Use:   "done [task-number]",
 	Short: "Mark tasks as done",
 	Long: `
 	Use this command to mark a task as completed
-	in a selected tasklist for the currently signed in account
+	in a selected tasklist for the currently signed in account.
+
+	Target a task by list position or by its stable Google Tasks ID (--id).
 	`,
 	Run: func(cmd *cobra.Command, args []string) {
 		srv, err := api.GetService()
@@ -222,19 +225,26 @@ var markCompletedCmd = &cobra.Command{
 		tList := getTaskLists(srv)
 		tID := tList.Id
 
-		tasks, err := api.GetTasks(srv, tID, false, 0)
+		t, err := resolveTaskFromAPI(
+			srv,
+			cmd.Flags().Changed("id"),
+			doneTaskFlags.id,
+			args,
+			tID,
+			tList.Title,
+			func(listID string) ([]*tasks.Task, error) {
+				return api.GetTasks(srv, listID, false, 0)
+			},
+		)
 		if err != nil {
-			color.Red(err.Error())
+			utils.ErrorP("%v\n", err)
 			return
 		}
-
-		ind := getTaskIndex(args, tasks, tList.Title)
-		t := tasks[ind]
 		t.Status = "completed"
 
 		_, err = api.UpdateTask(srv, t, tID)
 		if err != nil {
-			color.Red("Unable to mark task as completed: %v", err)
+			utils.ErrorP("Unable to mark task as completed: %v\n", err)
 			return
 		}
 		utils.Info("Marked as complete: %s\n", t.Title)
@@ -242,11 +252,13 @@ var markCompletedCmd = &cobra.Command{
 }
 
 var undoTaskCmd = &cobra.Command{
-	Use:   "undo",
+	Use:   "undo [task-number]",
 	Short: "Mark a completed task as incomplete",
 	Long: `
 	Use this command to mark a completed task as incomplete
-	in a selected tasklist for the currently signed in account
+	in a selected tasklist for the currently signed in account.
+
+	Target a task by list position or by its stable Google Tasks ID (--id).
 	`,
 	Run: func(cmd *cobra.Command, args []string) {
 		srv, err := api.GetService()
@@ -257,34 +269,40 @@ var undoTaskCmd = &cobra.Command{
 		tList := getTaskLists(srv)
 		tID := tList.Id
 
-		// Get completed tasks only
-		taskItems, err := api.GetTasks(srv, tID, true, 0)
+		t, err := resolveTaskFromAPI(
+			srv,
+			cmd.Flags().Changed("id"),
+			undoTaskFlags.id,
+			args,
+			tID,
+			tList.Title,
+			func(listID string) ([]*tasks.Task, error) {
+				taskItems, err := api.GetTasks(srv, listID, true, 0)
+				if err != nil {
+					return nil, err
+				}
+				var completedTasks []*tasks.Task
+				for _, task := range taskItems {
+					if task.Status == "completed" {
+						completedTasks = append(completedTasks, task)
+					}
+				}
+				if len(completedTasks) == 0 {
+					return nil, errors.New("no completed tasks to undo")
+				}
+				return completedTasks, nil
+			},
+		)
 		if err != nil {
-			color.Red(err.Error())
+			utils.ErrorP("%v\n", err)
 			return
 		}
-
-		// Filter to only completed tasks
-		var completedTasks []*tasks.Task
-		for _, task := range taskItems {
-			if task.Status == "completed" {
-				completedTasks = append(completedTasks, task)
-			}
-		}
-
-		if len(completedTasks) == 0 {
-			utils.Info("No completed tasks to undo\n")
-			return
-		}
-
-		ind := getTaskIndex(args, completedTasks, tList.Title)
-		t := completedTasks[ind]
 		t.Status = "needsAction"
 		t.Completed = nil
 
 		_, err = api.UpdateTask(srv, t, tID)
 		if err != nil {
-			color.Red("Unable to mark task as incomplete: %v", err)
+			utils.ErrorP("Unable to mark task as incomplete: %v\n", err)
 			return
 		}
 		utils.Info("Marked as incomplete: %s\n", t.Title)
@@ -330,11 +348,13 @@ var clearTasksCmd = &cobra.Command{
 }
 
 var deleteTaskCmd = &cobra.Command{
-	Use:   "rm",
+	Use:   "rm [task-number]",
 	Short: "Delete a task in a tasklist",
 	Long: `
 	Use this command to delete a task in a tasklist
-	for the currently signed in account
+	for the currently signed in account.
+
+	Target a task by list position or by its stable Google Tasks ID (--id).
 	`,
 	Run: func(cmd *cobra.Command, args []string) {
 		srv, err := api.GetService()
@@ -345,18 +365,25 @@ var deleteTaskCmd = &cobra.Command{
 		tList := getTaskLists(srv)
 		tID := tList.Id
 
-		tasks, err := api.GetTasks(srv, tID, false, 0)
+		t, err := resolveTaskFromAPI(
+			srv,
+			cmd.Flags().Changed("id"),
+			rmTaskFlags.id,
+			args,
+			tID,
+			tList.Title,
+			func(listID string) ([]*tasks.Task, error) {
+				return api.GetTasks(srv, listID, false, 0)
+			},
+		)
 		if err != nil {
-			color.Red(err.Error())
+			utils.ErrorP("%v\n", err)
 			return
 		}
 
-		ind := getTaskIndex(args, tasks, tList.Title)
-		t := tasks[ind]
-
 		err = api.DeleteTask(srv, t.Id, tID)
 		if err != nil {
-			color.Red("Unable to delete task: %v", err)
+			utils.ErrorP("Unable to delete task: %v\n", err)
 			return
 		}
 		utils.Info("Deleted: %s\n", t.Title)
@@ -368,7 +395,9 @@ var infoTaskCmd = &cobra.Command{
 	Short: "View detailed information about a task",
 	Long: `
 	Use this command to view detailed information about a task
-	including links, notes, and other metadata.
+	including its ID, links, notes, and other metadata.
+
+	Target a task by list position or by its stable Google Tasks ID (--id).
 	`,
 	Run: func(cmd *cobra.Command, args []string) {
 		srv, err := api.GetService()
@@ -379,18 +408,28 @@ var infoTaskCmd = &cobra.Command{
 		tList := getTaskLists(srv)
 		tID := tList.Id
 
-		tasks, err := api.GetTasks(srv, tID, infoTaskFlags.includeCompleted, 0)
+		t, err := resolveTaskFromAPI(
+			srv,
+			cmd.Flags().Changed("id"),
+			infoTaskFlags.id,
+			args,
+			tID,
+			tList.Title,
+			func(listID string) ([]*tasks.Task, error) {
+				return api.GetTasks(srv, listID, infoTaskFlags.includeCompleted, 0)
+			},
+		)
 		if err != nil {
-			color.Red(err.Error())
+			utils.ErrorP("%v\n", err)
 			return
 		}
-
-		ind := getTaskIndex(args, tasks, tList.Title)
-		t := tasks[ind]
 
 		// Display detailed task information
 		utils.Print("\n")
 		utils.Print("Task: %s\n", t.Title)
+		if t.Id != "" {
+			utils.Print("ID: %s\n", t.Id)
+		}
 
 		// Status
 		status := "Needs action"
@@ -442,8 +481,10 @@ var updateTaskCmd = &cobra.Command{
 	Short: "Update an existing task",
 	Long: `
 	Use this command to update an existing task in a tasklist.
+
+	Target a task by list position or by its stable Google Tasks ID (--id).
 	
-	Interactive mode (no flags): prompts for each field showing current values.
+	Interactive mode (no edit flags): prompts for each field showing current values.
 	Press Enter to keep the current value, or type a new value.
 	
 	Flag mode: only update fields that are explicitly provided.
@@ -457,14 +498,21 @@ var updateTaskCmd = &cobra.Command{
 		tList := getTaskLists(srv)
 		tID := tList.Id
 
-		taskItems, err := api.GetTasks(srv, tID, false, 0)
+		t, err := resolveTaskFromAPI(
+			srv,
+			cmd.Flags().Changed("id"),
+			updateTaskFlags.id,
+			args,
+			tID,
+			tList.Title,
+			func(listID string) ([]*tasks.Task, error) {
+				return api.GetTasks(srv, listID, false, 0)
+			},
+		)
 		if err != nil {
-			color.Red(err.Error())
+			utils.ErrorP("%v\n", err)
 			return
 		}
-
-		ind := getTaskIndex(args, taskItems, tList.Title)
-		t := taskItems[ind]
 
 		utils.Info("Updating task: %s\n\n", t.Title)
 
@@ -546,7 +594,7 @@ var updateTaskCmd = &cobra.Command{
 
 		_, err = api.UpdateTask(srv, t, tID)
 		if err != nil {
-			color.Red("Unable to update task: %v", err)
+			utils.ErrorP("Unable to update task: %v\n", err)
 			return
 		}
 		utils.Info("\nUpdated: %s\n", t.Title)
@@ -573,12 +621,23 @@ var (
 	clearTasksFlags struct {
 		force bool
 	}
+	doneTaskFlags struct {
+		id string
+	}
+	undoTaskFlags struct {
+		id string
+	}
+	rmTaskFlags struct {
+		id string
+	}
 	updateTaskFlags struct {
+		id    string
 		title string
 		note  string
 		due   string
 	}
 	infoTaskFlags struct {
+		id               string
 		includeCompleted bool
 	}
 )
@@ -596,9 +655,14 @@ func init() {
 	viewTasksCmd.Flags().StringVar(&viewTasksFlags.format, "format", "table", "output format: table, json, csv")
 	viewTasksCmd.Flags().IntVar(&viewTasksFlags.max, "max", 0, "maximum number of tasks to return (0 = all)")
 	clearTasksCmd.Flags().BoolVarP(&clearTasksFlags.force, "force", "f", false, "skip confirmation prompt")
+	markCompletedCmd.Flags().StringVar(&doneTaskFlags.id, "id", "", "exact Google Tasks ID (mutually exclusive with task number)")
+	undoTaskCmd.Flags().StringVar(&undoTaskFlags.id, "id", "", "exact Google Tasks ID (mutually exclusive with task number)")
+	deleteTaskCmd.Flags().StringVar(&rmTaskFlags.id, "id", "", "exact Google Tasks ID (mutually exclusive with task number)")
+	updateTaskCmd.Flags().StringVar(&updateTaskFlags.id, "id", "", "exact Google Tasks ID (mutually exclusive with task number)")
 	updateTaskCmd.Flags().StringVarP(&updateTaskFlags.title, "title", "t", "", "new title for the task")
 	updateTaskCmd.Flags().StringVarP(&updateTaskFlags.note, "note", "n", "", "new note for the task")
 	updateTaskCmd.Flags().StringVarP(&updateTaskFlags.due, "due", "d", "", "new due date for the task")
+	infoTaskCmd.Flags().StringVar(&infoTaskFlags.id, "id", "", "exact Google Tasks ID (mutually exclusive with task number)")
 	infoTaskCmd.Flags().BoolVarP(&infoTaskFlags.includeCompleted, "include-completed", "i", false, "include completed tasks when selecting by number")
 	tasksCmd.PersistentFlags().StringVarP(&taskListFlag, "tasklist", "l", "", "use this flag to specify a tasklist")
 	tasksCmd.AddCommand(viewTasksCmd, createTaskCmd, markCompletedCmd, undoTaskCmd, deleteTaskCmd, clearTasksCmd, infoTaskCmd, updateTaskCmd)
@@ -606,11 +670,20 @@ func init() {
 }
 
 type TaskOutput struct {
+	ID          string `json:"id"`
 	Number      int    `json:"number"`
 	Title       string `json:"title"`
 	Description string `json:"description,omitempty"`
 	Status      string `json:"status"`
 	Due         string `json:"due,omitempty"`
+}
+
+func printTaskCreated(t *tasks.Task) {
+	if t != nil && t.Id != "" {
+		utils.Info("Task created (ID: %s)\n", t.Id)
+		return
+	}
+	utils.Info("Task created\n")
 }
 
 func outputTable(tasks []*tasks.Task, listTitle string) {
@@ -643,7 +716,7 @@ func truncate(s string, maxLen int) string {
 	// Replace newlines with spaces for single-line display
 	s = strings.ReplaceAll(s, "\n", " ")
 	s = strings.ReplaceAll(s, "\r", "")
-	
+
 	if len(s) <= maxLen {
 		return s
 	}
@@ -654,10 +727,15 @@ func truncate(s string, maxLen int) string {
 }
 
 func outputJSON(tasks []*tasks.Task) {
-	var output []TaskOutput
+	_ = writeTasksJSON(os.Stdout, tasks)
+}
+
+func writeTasksJSON(w io.Writer, tasks []*tasks.Task) error {
+	output := make([]TaskOutput, 0, len(tasks))
 
 	for ind, task := range tasks {
 		output = append(output, TaskOutput{
+			ID:          task.Id,
 			Number:      ind + 1,
 			Title:       task.Title,
 			Description: task.Notes,
@@ -666,26 +744,37 @@ func outputJSON(tasks []*tasks.Task) {
 		})
 	}
 
-	encoder := json.NewEncoder(os.Stdout)
+	encoder := json.NewEncoder(w)
 	encoder.SetIndent("", "  ")
-	_ = encoder.Encode(output)
+	return encoder.Encode(output)
 }
 
 func outputCSV(tasks []*tasks.Task) {
-	writer := csv.NewWriter(os.Stdout)
-	defer writer.Flush()
+	_ = writeTasksCSV(os.Stdout, tasks)
+}
 
-	_ = writer.Write([]string{"No", "Title", "Description", "Status", "Due"})
+func writeTasksCSV(w io.Writer, tasks []*tasks.Task) error {
+	writer := csv.NewWriter(w)
+
+	if err := writer.Write([]string{"No", "Title", "Description", "Status", "Due", "ID"}); err != nil {
+		return err
+	}
 
 	for ind, task := range tasks {
-		_ = writer.Write([]string{
+		if err := writer.Write([]string{
 			fmt.Sprintf("%d", ind+1),
 			task.Title,
 			task.Notes,
 			statusLabel(task.Status),
 			formatDueHuman(task.Due),
-		})
+			task.Id,
+		}); err != nil {
+			return err
+		}
 	}
+
+	writer.Flush()
+	return writer.Error()
 }
 
 func statusLabel(status string) string {
@@ -729,46 +818,6 @@ func getInput(reader *bufio.Reader) string {
 		title = strings.Replace(title, "\n", "", -1)
 	}
 	return title
-}
-
-func getTaskIndex(args []string, tasks []*tasks.Task, title string) int {
-	var taskIndex int
-	argProvided := false
-	if len(args) == 1 {
-		argProvided = true
-
-		index, err := strconv.Atoi(args[0])
-		if err != nil || index > len(tasks) || index < 1 {
-			utils.ErrorP("%s", "Incorrect task number\n")
-		}
-
-		taskIndex = index
-	} else {
-		utils.Print("Tasks in %s:\n", title)
-
-		tString := []string{}
-		for _, i := range tasks {
-			tString = append(tString, i.Title)
-		}
-
-		prompt := promptui.Select{
-			Label: "Select Task",
-			Items: tString,
-		}
-
-		option, _, err := prompt.Run()
-		if err != nil {
-			utils.ErrorP("Error: %s\n", err.Error())
-		}
-
-		taskIndex = option
-	}
-
-	if argProvided {
-		taskIndex--
-	}
-
-	return taskIndex
 }
 
 func getTaskLists(srv *tasks.Service) tasks.TaskList {

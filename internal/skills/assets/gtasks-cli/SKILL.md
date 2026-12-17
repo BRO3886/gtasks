@@ -303,6 +303,7 @@ No  Title              Description         Status     Due
 ```json
 [
   {
+    "id": "MTIzNDU2Nzg5",
     "number": 1,
     "title": "Finish report",
     "description": "Q4 analysis",
@@ -360,24 +361,28 @@ See [dateparse examples](https://github.com/araddon/dateparse#extended-example) 
 ```bash
 gtasks tasks update 1 -l "Work" --title "New title"
 gtasks tasks update 1 -l "Work" --note "Updated note" --due "tomorrow"
+gtasks tasks update -l "Work" --id "<task-id>" --title "New title"
 ```
 
 **Interactive mode:**
 ```bash
 gtasks tasks update 1 -l "Work"
+gtasks tasks update -l "Work" --id "<task-id>"
 ```
 
 **Flags:**
+- `--id`: Exact Google Tasks ID (mutually exclusive with task number)
 - `-t, --title`: New title
 - `-n, --note`: New notes/description
 - `-d, --due`: New due date
 
 ### Mark Task as Complete
 
-**With task number:**
+**With task number or stable ID:**
 ```bash
 gtasks tasks done 1
 gtasks tasks done 3 -l "Work"
+gtasks tasks done -l "Work" --id "<task-id>"
 ```
 
 **Interactive mode:**
@@ -393,6 +398,7 @@ Marks a completed task as incomplete again:
 
 ```bash
 gtasks tasks undo 1 -l "Work"
+gtasks tasks undo -l "Work" --id "<task-id>"
 gtasks tasks undo -l "Work"         # Interactive selection
 ```
 
@@ -407,10 +413,11 @@ gtasks tasks clear -l "Work"           # Prompts for confirmation
 
 ### Delete a Task
 
-**With task number:**
+**With task number or stable ID:**
 ```bash
 gtasks tasks rm 2
 gtasks tasks rm 1 -l "Shopping"
+gtasks tasks rm -l "Shopping" --id "<task-id>"
 ```
 
 **Interactive mode:**
@@ -422,11 +429,12 @@ Prompts to select a task to delete.
 
 ### View Task Details
 
-**With task number:**
+**With task number or stable ID:**
 ```bash
 gtasks tasks info 1
 gtasks tasks info 3 -l "Work"
 gtasks tasks info 3 -l "Work" -i    # Include completed tasks when indexing by number
+gtasks tasks info -l "Work" --id "<task-id>"
 ```
 
 **Interactive mode:**
@@ -438,6 +446,7 @@ gtasks tasks info -l "Personal"
 **Output Example:**
 ```
 Task: Finish report
+ID: MTIzNDU2Nzg5
 Status: Needs action
 Due: 25 December 2024
 Notes: Complete Q4 analysis and submit to manager
@@ -496,7 +505,7 @@ gtasks tasks view --format=csv > tasks.csv
    - JSON for parsing/integration with other tools
    - CSV for spreadsheet import
 
-5. **Task numbers are ephemeral**: Task numbers change when tasks are added, completed, or deleted. Always view the list first to get current numbers.
+5. **Prefer `--id` in scripts and automation**: Task numbers are ephemeral and shift when tasks are added, completed, or deleted. Capture the stable `id` from `gtasks tasks view --format=json` (or `tasks info` / `tasks add`) and pass `--id "<task-id>"` to `update`, `done`, `undo`, `rm`, or `info`. `--id` and a positional number are mutually exclusive.
 
 6. **Handle missing lists gracefully**: If a user specifies a non-existent list name, the command will error. Always verify list names first with `gtasks tasklists view`.
 

@@ -36,11 +36,12 @@ GTasks is a command-line interface tool for managing Google Tasks, written in Go
 - Login/logout functionality
 - Service client creation for API calls
 
-### Task Management (`api/tasks.go`, `cmd/tasks.go`)
+### Task Management (`api/tasks.go`, `cmd/tasks.go`, `cmd/task_resolve.go`)
 
-- **View Tasks**: Display tasks in table format with sorting options
-- **Create Tasks**: Add new tasks with title, notes, and due dates
-- **Update Tasks**: Mark tasks as completed
+- **View Tasks**: Display tasks in table, JSON (includes stable `id`), or CSV (includes `ID`) format with sorting options
+- **Create Tasks**: Add new tasks with title, notes, due dates, and `--repeat` schedules; single-task creation prints the created task ID
+- **Target by ID or Position**: `done`, `undo`, `rm`, `update`, and `info` accept `--id <task-id>` for direct `Tasks.Get` lookup by stable Google Tasks ID (mutually exclusive with positional task number)
+- **Update Tasks**: Update fields or mark tasks complete/incomplete
 - **Delete Tasks**: Remove tasks from task lists
 - **Sort Options**: By due date, title, or position
 

@@ -132,7 +132,7 @@ var updateTitleCmd = &cobra.Command{
 
 		list, err := api.GetTaskLists(srv)
 		if err != nil {
-			utils.ErrorP(utils.Error("Error %v", err))
+			utils.ErrorP("Error %v\n", err)
 		}
 
 		utils.Print("Choose a Tasklist:")
@@ -154,7 +154,7 @@ var updateTitleCmd = &cobra.Command{
 
 		_, err = api.UpdateTaskList(srv, &t)
 		if err != nil {
-			utils.ErrorP("Error updating tasklist: ", err.Error())
+			utils.ErrorP("Error updating tasklist: %s\n", err.Error())
 		}
 		utils.Info("Tasklist title updated")
 	},
