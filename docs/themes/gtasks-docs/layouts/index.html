@@ -2,23 +2,23 @@
 <div class="with-grid">
 
 <!-- Hero -->
-<section class="hero" data-animate>
-  <div class="hero-eyebrow" data-fade="0">// open source &mdash; MIT &mdash; latest</div>
-  <h1 data-fade="1">
+<section class="hero">
+  <div class="hero-eyebrow">// open source &middot; MIT</div>
+  <h1>
     <span class="cmd">gtasks</span><br>Google Tasks,<br>in your terminal.
   </h1>
-  <p class="hero-sub" data-fade="2">{{ .Site.Params.description }}</p>
-  <div class="hero-actions" data-fade="3">
+  <p class="hero-sub">{{ .Site.Params.description }}</p>
+  <div class="hero-actions">
     <a href="/docs/installation" class="btn btn-primary">Get started</a>
     <a href="{{ .Site.Params.github_url }}" class="btn btn-ghost" target="_blank" rel="noopener">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
       GitHub
     </a>
   </div>
-  <div class="install-strip" data-fade="4">
+  <div class="install-strip">
     <span class="prompt">$</span>
     <span class="cmd-text" id="hero-cmd">curl -fsSL https://gtasks.sidv.dev/install | bash</span>
-    <button class="copy-btn" data-copy="hero-cmd">copy</button>
+    <button type="button" class="copy-btn" data-copy="hero-cmd" aria-label="Copy install command">copy</button>
   </div>
 </section>
 
@@ -29,35 +29,35 @@
   <div class="features-inner">
     <div class="section-kicker"><span>#</span> why gtasks</div>
     <div class="features-grid">
-      <div class="feature-cell" data-stagger>
+      <div class="feature-cell">
         <div class="feature-glyph">01 /</div>
-        <h3>One command. Done.</h3>
-        <p>View, add, complete, delete. No browser tab, no context switch. Just your terminal.</p>
+        <h3>Google Tasks in the shell</h3>
+        <p>List, add, complete, and delete tasks without leaving the terminal.</p>
       </div>
-      <div class="feature-cell" data-stagger>
+      <div class="feature-cell">
         <div class="feature-glyph">02 /</div>
-        <h3>AI agents speak gtasks</h3>
-        <p>Ships with skill files for Claude Code, Codex, and OpenClaw. Your agent can manage tasks without extra setup.</p>
+        <h3>Structured output for agents</h3>
+        <p>Ships with skills for Claude Code, Codex, and OpenClaw. Commands support JSON output.</p>
       </div>
-      <div class="feature-cell" data-stagger>
+      <div class="feature-cell">
         <div class="feature-glyph">03 /</div>
-        <h3>Real Google Tasks sync</h3>
-        <p>Official API. Changes appear in Gmail, Calendar, and the mobile app the moment you run the command.</p>
+        <h3>Official API sync</h3>
+        <p>Changes go through Google's Tasks API and appear in Gmail, Calendar, and mobile right away.</p>
       </div>
-      <div class="feature-cell" data-stagger>
+      <div class="feature-cell">
         <div class="feature-glyph">04 /</div>
         <h3>Layered config</h3>
-        <p>Flags beat env vars beat config file. TOML, YAML, or JSON — use whatever fits your workflow.</p>
+        <p>Flags override environment variables; environment variables override the config file. TOML, YAML, or JSON.</p>
       </div>
-      <div class="feature-cell" data-stagger>
+      <div class="feature-cell">
         <div class="feature-glyph">05 /</div>
         <h3>Single binary</h3>
-        <p>No runtime. No deps. macOS, Linux, Windows. curl-install or go install — done in 10 seconds.</p>
+        <p>macOS, Linux, and Windows builds with no runtime dependencies. Install with Homebrew, curl, or go install.</p>
       </div>
-      <div class="feature-cell" data-stagger>
+      <div class="feature-cell">
         <div class="feature-glyph">06 /</div>
         <h3>Keyring auth</h3>
-        <p>OAuth2 + PKCE. Token lives in macOS Keychain, Linux Secret Service, or Windows Credential Manager.</p>
+        <p>OAuth2 with PKCE. Tokens stay in macOS Keychain, Linux Secret Service, or Windows Credential Manager.</p>
       </div>
     </div>
   </div>
@@ -66,7 +66,7 @@
 <!-- Agent section -->
 <section class="agent-section">
   <div class="agent-inner">
-    <div class="agent-copy" data-slide-in>
+    <div class="agent-copy">
       <div class="section-kicker"><span>#</span> ai-first</div>
       <h2>Let your agent<br>handle the <em>list</em></h2>
       <p>gtasks embeds skill files for Claude Code, Codex, and OpenClaw. Install once, then ask in plain English.</p>
@@ -89,7 +89,7 @@
         </li>
       </ul>
     </div>
-    <div class="terminal" data-slide-in-right>
+    <div class="terminal">
       <div class="terminal-bar">
         <span class="tbar-dot"></span>
         <span class="tbar-dot"></span>
@@ -125,29 +125,29 @@
   <div class="install-inner">
     <div class="section-kicker"><span>#</span> install</div>
     <h2>Up in 60 seconds.</h2>
-    <div class="tab-row">
-      <button class="tab-btn active" data-tab="brew">homebrew</button>
-      <button class="tab-btn" data-tab="curl">curl</button>
-      <button class="tab-btn" data-tab="go">go install</button>
-      <button class="tab-btn" data-tab="manual">manual</button>
+    <div class="tab-row" role="tablist" aria-label="Install methods">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-brew" id="tab-btn-brew" data-tab="brew">homebrew</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-curl" id="tab-btn-curl" tabindex="-1" data-tab="curl">curl</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-go" id="tab-btn-go" tabindex="-1" data-tab="go">go install</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-manual" id="tab-btn-manual" tabindex="-1" data-tab="manual">manual</button>
     </div>
-    <div id="tab-brew" class="tab-panel active">
+    <div id="tab-brew" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-brew">
       <pre><span class="cmt"># recommended</span>
 brew tap BRO3886/tap
 brew install gtasks</pre>
     </div>
-    <div id="tab-curl" class="tab-panel">
+    <div id="tab-curl" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-curl">
       <pre><span class="cmt"># installs to ~/.local/bin</span>
 curl -fsSL https://gtasks.sidv.dev/install | bash
 
 <span class="cmt"># custom location</span>
 INSTALL_DIR=/usr/local/bin curl -fsSL https://gtasks.sidv.dev/install | bash</pre>
     </div>
-    <div id="tab-go" class="tab-panel">
+    <div id="tab-go" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-go">
       <pre><span class="cmt"># requires Go 1.24+</span>
 go install github.com/BRO3886/gtasks@latest</pre>
     </div>
-    <div id="tab-manual" class="tab-panel">
+    <div id="tab-manual" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-manual">
       <pre><span class="cmt"># download the tarball for your platform from GitHub Releases</span>
 <span class="cmt"># e.g. gtasks_mac_arm64_vX.Y.Z.tar.gz, then:</span>
 tar -xzf gtasks_*.tar.gz
@@ -173,7 +173,7 @@ gtasks --version</pre>
       </details>
       <details class="faq-item">
         <summary>How does authentication work? <span class="faq-icon">+</span></summary>
-        <div class="faq-body">Run <code>gtasks login</code>. A browser opens for Google OAuth2 (PKCE flow). Your token goes into the system keyring — macOS Keychain, Linux Secret Service, Windows Credential Manager. Nothing written to plaintext.</div>
+        <div class="faq-body">Run <code>gtasks login</code>. A browser opens for Google OAuth2 (PKCE flow). Your token goes into the system keyring: macOS Keychain, Linux Secret Service, or Windows Credential Manager. Nothing is written to plaintext.</div>
       </details>
       <details class="faq-item">
         <summary>macOS, Linux, Windows? <span class="faq-icon">+</span></summary>
