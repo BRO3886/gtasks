@@ -3,16 +3,19 @@
 <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}</title>
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
 <meta name="keywords" content="{{ range $i, $k := .Site.Params.keywords }}{{ if $i }}, {{ end }}{{ $k }}{{ end }}">
-<meta name="author" content="Siddhartha Varma">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="{{ .Permalink }}">
+<meta name="author" content="{{ .Site.Params.author }}">
+{{ if eq .Kind "404" }}<meta name="robots" content="noindex">{{ else }}<meta name="robots" content="index, follow">{{ end }}
+{{ if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
 
 <!-- Open Graph -->
 <meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}">
 <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}">
 <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
 <meta property="og:url" content="{{ .Permalink }}">
-<meta property="og:image" content="{{ .Site.BaseURL }}images/screenshot.png">
+<meta property="og:image" content="{{ "images/screenshot.png" | absURL }}">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1408">
+<meta property="og:image:alt" content="gtasks — Google Tasks CLI">
 <meta property="og:site_name" content="gtasks">
 
 <!-- Twitter Card -->
@@ -21,7 +24,12 @@
 <meta name="twitter:creator" content="{{ .Site.Params.twitter_handle }}">
 <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}">
 <meta name="twitter:description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
-<meta name="twitter:image" content="{{ .Site.BaseURL }}images/screenshot.png">
+<meta name="twitter:image" content="{{ "images/screenshot.png" | absURL }}">
+<meta name="twitter:image:alt" content="gtasks — Google Tasks CLI">
+
+<!-- LLM crawler discovery -->
+<link rel="alternate" type="text/plain" href="{{ "llms.txt" | absURL }}" title="LLM-friendly documentation index">
+<link rel="alternate" type="text/plain" href="{{ "llms-full.txt" | absURL }}" title="Full LLM-friendly documentation">
 
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -35,6 +43,7 @@
 {{ $css := resources.Get "css/style.css" | minify }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 
+{{ if .IsHome }}
 <!-- JSON-LD: WebSite -->
 <script type="application/ld+json">
 {
@@ -43,10 +52,11 @@
   "name": "gtasks",
   "url": "{{ .Site.BaseURL }}",
   "description": "{{ .Site.Params.description }}",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "{{ .Site.BaseURL }}search?q={search_term_string}",
-    "query-input": "required name=search_term_string"
+  "inLanguage": "en-US",
+  "publisher": {
+    "@type": "Organization",
+    "name": "gtasks",
+    "url": "{{ .Site.BaseURL }}"
   }
 }
 </script>
@@ -57,14 +67,22 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "gtasks",
+  "alternateName": "Google Tasks CLI",
+  "url": "{{ .Site.BaseURL }}",
   "operatingSystem": "macOS, Linux, Windows",
   "applicationCategory": "ProductivityApplication",
+  "applicationSubCategory": "Command Line Tool",
+  "programmingLanguage": "Go",
+  "softwareVersion": "{{ .Site.Params.version }}",
   "offers": {
     "@type": "Offer",
     "price": "0",
     "priceCurrency": "USD"
   },
   "description": "{{ .Site.Params.description }}",
+  "image": "{{ "images/screenshot.png" | absURL }}",
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
   "featureList": [
     "View Google Tasks from terminal",
     "Add and delete tasks via CLI",
@@ -77,17 +95,24 @@
     "Secure OAuth2 with system keyring"
   ],
   "codeRepository": "{{ .Site.Params.github_url }}",
+  "downloadUrl": "{{ .Site.Params.github_url }}/releases/latest",
+  "sameAs": [
+    "{{ .Site.Params.github_url }}"
+  ],
   "author": {
     "@type": "Person",
-    "name": "Siddhartha Varma",
-    "url": "https://sidv.dev"
+    "name": "{{ .Site.Params.author }}",
+    "url": "{{ .Site.Params.author_url }}"
   },
-  "softwareVersion": "latest",
-  "downloadUrl": "{{ .Site.Params.github_url }}/releases/latest"
+  "publisher": {
+    "@type": "Organization",
+    "name": "gtasks",
+    "url": "{{ .Site.BaseURL }}"
+  },
+  "keywords": "{{ range $i, $k := .Site.Params.keywords }}{{ if $i }}, {{ end }}{{ $k }}{{ end }}"
 }
 </script>
 
-{{ if .IsHome }}
 <!-- JSON-LD: FAQPage (homepage only) -->
 <script type="application/ld+json">
 {
@@ -104,10 +129,10 @@
     },
     {
       "@type": "Question",
-      "name": "How do I install gtasks?",
+      "name": "How do I install it?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Run: curl -fsSL https://gtasks.sidv.dev/install | bash. This installs the latest release to ~/.local/bin. You can also use go install github.com/BRO3886/gtasks@latest or download a binary from GitHub Releases."
+        "text": "Run: curl -fsSL https://gtasks.sidv.dev/install | bash. This installs the latest release to ~/.local/bin. You can also use brew tap BRO3886/tap && brew install gtasks, go install github.com/BRO3886/gtasks@latest, or download a binary from GitHub Releases."
       }
     },
     {
@@ -120,7 +145,7 @@
     },
     {
       "@type": "Question",
-      "name": "Does gtasks work on macOS, Linux, and Windows?",
+      "name": "macOS, Linux, Windows?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Yes. gtasks ships as a single static binary for macOS (Intel and Apple Silicon), Linux (amd64 and arm64), and Windows. No runtime dependencies required."
@@ -128,15 +153,15 @@
     },
     {
       "@type": "Question",
-      "name": "Can AI agents like Claude Code use gtasks?",
+      "name": "How do AI agents use gtasks?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. gtasks includes embedded skill files for Claude Code, Codex, and OpenClaw. Run 'gtasks skills install' to register the skill for Claude Code, 'gtasks skills install --agent codex' for Codex, or 'gtasks skills install --agent openclaw' for OpenClaw. Then ask your agent to manage tasks in plain English."
+        "text": "gtasks includes embedded skill files for Claude Code, Codex, and OpenClaw. Run 'gtasks skills install' to register the skill for Claude Code, 'gtasks skills install --agent codex' for Codex, or 'gtasks skills install --agent openclaw' for OpenClaw. Then ask your agent to manage tasks in plain English."
       }
     },
     {
       "@type": "Question",
-      "name": "Does gtasks sync with Google Tasks?",
+      "name": "Does it sync with Google?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Yes. gtasks uses the official Google Tasks API. Adding, completing, or deleting a task syncs instantly to Google Tasks and appears in Gmail, Google Calendar, and the Google Tasks app."
@@ -144,11 +169,92 @@
     },
     {
       "@type": "Question",
-      "name": "Is gtasks open source?",
+      "name": "Is it open source?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Yes. gtasks is MIT-licensed and hosted on GitHub at https://github.com/BRO3886/gtasks. Contributions are welcome."
       }
+    }
+  ]
+}
+</script>
+{{ else if .IsPage }}
+<!-- JSON-LD: TechArticle + BreadcrumbList (doc pages) -->
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "{{ .Title }}",
+    "description": "{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}",
+    "url": "{{ .Permalink }}",
+    "image": "{{ "images/screenshot.png" | absURL }}",
+    "inLanguage": "en-US",
+    {{ if not .Date.IsZero }}"datePublished": "{{ .Date.Format "2006-01-02" }}",{{ end }}
+    {{ if not .Lastmod.IsZero }}"dateModified": "{{ .Lastmod.Format "2006-01-02" }}",{{ end }}
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "{{ .Permalink }}"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "{{ .Site.Params.author }}",
+      "url": "{{ .Site.Params.author_url }}"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "gtasks",
+      "url": "{{ .Site.BaseURL }}"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "gtasks",
+      "url": "{{ .Site.BaseURL }}"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "gtasks",
+        "item": "{{ .Site.BaseURL }}"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Docs",
+        "item": "{{ .Site.BaseURL }}docs/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "{{ .Title }}",
+        "item": "{{ .Permalink }}"
+      }
+    ]
+  }
+]
+</script>
+{{ else if .IsSection }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "gtasks",
+      "item": "{{ .Site.BaseURL }}"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "{{ .Title }}",
+      "item": "{{ .Permalink }}"
     }
   ]
 }

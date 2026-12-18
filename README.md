@@ -1,6 +1,6 @@
-# Google Tasks CLI
+# gtasks — Google Tasks CLI
 
-`gtasks`: A CLI Tool for Google Tasks
+`gtasks` is a cross-platform CLI tool for Google Tasks, written in Go. It uses the official Google Tasks API with OAuth2 and stores tokens in the system keyring.
 
 ![gtasks image](docs/static/images/screenshot.png)
 
@@ -8,7 +8,7 @@
 
 ## Docs
 
-Refer to the [docs website](https://gtasks.sidv.dev) to read about available commands.
+Refer to the [docs website](https://gtasks.sidv.dev) to read about available commands. For machine-readable docs, see [llms.txt](https://gtasks.sidv.dev/llms.txt) and [llms-full.txt](https://gtasks.sidv.dev/llms-full.txt).
 
 ## AI Agent Skills
 
@@ -341,6 +341,20 @@ gtasks tasks rm -l "Work" --id "<task-id>"
 ```
 
 **Tip for scripts:** `gtasks tasks view --format json` (and `--format csv`), `gtasks tasks info`, and `gtasks tasks add` include each task's stable Google Tasks `id`. Pass `--id <task-id>` to `update`, `done`, `undo`, `rm`, or `info` instead of a positional list number so ordering changes never target the wrong task. `--id` and a positional task number are mutually exclusive.
+
+## FAQ
+
+**What is gtasks?** gtasks is a command-line interface for Google Tasks. View, add, complete, and delete tasks from the terminal, and let Claude Code, Codex, or OpenClaw manage them with the embedded agent skill.
+
+**How do I install gtasks?** Run `brew tap BRO3886/tap && brew install gtasks`, or `curl -fsSL https://gtasks.sidv.dev/install | bash`, or `go install github.com/BRO3886/gtasks@latest`.
+
+**How does authentication work?** Run `gtasks login`. A browser opens for Google OAuth2 with PKCE, and the token is stored in the system keyring (macOS Keychain, Linux Secret Service, or Windows Credential Manager).
+
+**Does gtasks work on macOS, Linux, and Windows?** Yes. gtasks ships as a single static binary for macOS (Intel and Apple Silicon), Linux (amd64 and arm64), and Windows.
+
+**Does gtasks sync with Google Tasks?** Yes. It uses the official Google Tasks API. Changes sync to Google Tasks and appear in Gmail, Google Calendar, and the Google Tasks app.
+
+**Can AI agents use gtasks?** Yes. Run `gtasks skills install` (Claude Code), `gtasks skills install --agent codex` (Codex), or `gtasks skills install --agent openclaw` (OpenClaw). The agent can then manage tasks in plain English.
 
 <div align="center">
 Made with :coffee: & <a href="https://cobra.dev">Cobra</a>

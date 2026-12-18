@@ -1,5 +1,37 @@
 User-agent: *
 Allow: /
+
+# AI crawlers are welcome
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: {{ .Site.BaseURL }}sitemap.xml
-# llms.txt protocol: https://llmstxt.org
-llms.txt: {{ .Site.BaseURL }}llms.txt
+
+# LLM crawler discovery (llms.txt protocol)
+# https://llmstxt.org/
+# Full index: {{ .Site.BaseURL }}llms.txt
+# Full content: {{ .Site.BaseURL }}llms-full.txt
