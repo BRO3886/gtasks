@@ -8,7 +8,7 @@ pygmentsCodefencesGuessSyntax: true
 pygmentsUseClasses: true
 
 params:
-  description: "Manage Google Tasks from the terminal. View, add, complete, and delete tasks with one command. Works with Claude Code, Codex, and other AI agents."
+  description: "Manage Google Tasks from the terminal. View, add, complete, and delete tasks with one command. Works with Claude Code, Codex, and other AI agents. 2.1k+ downloads."
   tagline: "Your Google Tasks. In the terminal."
   github_url: "https://github.com/BRO3886/gtasks"
   twitter_handle: "@sidv_22"
