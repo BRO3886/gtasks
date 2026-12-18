@@ -82,10 +82,20 @@ Written in Go. MIT license. GitHub: https://github.com/BRO3886/gtasks
     GTASKS_DEFAULT_TASKLIST  — default task list name
     GTASKS_NO_UPDATE_CHECK   — disable update notifications
 
+## Common questions
+
+- What is gtasks? gtasks is an open-source, cross-platform CLI for managing Google Tasks from the terminal, written in Go. It uses the official Google Tasks API.
+- How do I install gtasks? Run `brew tap BRO3886/tap && brew install gtasks`, `curl -fsSL https://gtasks.sidv.dev/install | bash`, or `go install github.com/BRO3886/gtasks@latest`.
+- How does authentication work? Run `gtasks login`. A browser opens for Google OAuth2 with PKCE, and the token is stored in the system keyring.
+- Does gtasks work on macOS, Linux, and Windows? Yes. It ships as a single static binary for all three platforms.
+- Does gtasks sync with Google Tasks? Yes. Changes sync through the official API and appear in Gmail, Google Calendar, and the Google Tasks app.
+- Can AI agents use gtasks? Yes. Run `gtasks skills install` for Claude Code, `--agent codex` for Codex, or `--agent openclaw` for OpenClaw.
+
 ## Links
 
-  Docs:     https://gtasks.sidv.dev
-  GitHub:   https://github.com/BRO3886/gtasks
-  Releases: https://github.com/BRO3886/gtasks/releases
-  Issues:   https://github.com/BRO3886/gtasks/issues
-  llms.txt: https://gtasks.sidv.dev/llms.txt
+  Docs:           https://gtasks.sidv.dev
+  GitHub:         https://github.com/BRO3886/gtasks
+  Releases:       https://github.com/BRO3886/gtasks/releases
+  Issues:         https://github.com/BRO3886/gtasks/issues
+  llms.txt:       https://gtasks.sidv.dev/llms.txt
+  llms-full.txt:  https://gtasks.sidv.dev/llms-full.txt
