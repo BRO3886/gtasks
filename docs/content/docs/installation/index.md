@@ -49,3 +49,16 @@ If you have [Go](https://golang.org/) installed:
 go install github.com/BRO3886/gtasks@latest
 ```
 
+## Portage (Gentoo)
+
+For Gentoo and other Portage-based systems, the [vitaly-zdanevich-overlay](https://github.com/vitaly-zdanevich/gentoo-overlay) repository packages `gtasks`. With `app-eselect/eselect-repository` installed:
+
+```bash
+eselect repository enable vitaly-zdanevich-overlay
+emaint sync --repo vitaly-zdanevich-overlay
+emerge --ask app-misc/gtasks-bin
+```
+
+Without `eselect-repository`, add the repository to `/etc/portage/repos.conf` as shown in its [README](https://github.com/vitaly-zdanevich/gentoo-overlay#add-the-overlay).
+
+`app-misc/gtasks-bin` installs the prebuilt binary from the GitHub release, `app-misc/gtasks` builds the release from source, and `=app-misc/gtasks-9999` builds the `master` branch (all install bash, zsh, and fish completions). The overlay is updated by hand, so it can lag behind the GitHub release. Update the installed package with `emerge --update` rather than the install script.
